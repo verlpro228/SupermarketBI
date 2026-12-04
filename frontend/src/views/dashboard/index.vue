@@ -414,8 +414,9 @@ onMounted(fetchData)
   display: flex;
   margin-bottom: 16px;
   background: #fff;
-  border: 1px solid var(--app-line);
+  border: 1px solid #eef0f5;
   border-radius: 16px;
+  box-shadow: var(--app-card-shadow);
   overflow: hidden;
 }
 

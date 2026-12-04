@@ -151,7 +151,7 @@ async function handleLogout() {
   display: flex;
   gap: 12px;
   padding: 12px;
-  background: #f2f4f8;
+  background: #e9ecf2;
   box-sizing: border-box;
 }
 
@@ -163,6 +163,7 @@ async function handleLogout() {
   flex-direction: column;
   background: #fff;
   border-radius: 18px;
+  box-shadow: var(--app-panel-shadow);
   overflow: hidden;
   transition: width 0.2s;
 
@@ -306,8 +307,9 @@ async function handleLogout() {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--app-canvas);
   border-radius: 18px;
+  box-shadow: var(--app-panel-shadow);
   overflow: hidden;
 }
 
@@ -342,8 +344,9 @@ async function handleLogout() {
     color 0.15s;
 
   &:hover {
-    background: #f3f4f6;
+    background: #fff;
     color: #1f2937;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.1);
   }
 }
 
