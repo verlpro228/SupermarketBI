@@ -507,9 +507,7 @@ async function handleLogin() {
 }
 
 .form-foot {
-  margin-top: 26px;
-  padding-top: 18px;
-  border-top: 1px solid #f0f3f8;
+  margin-top: 30px;
   text-align: center;
 
   span {
