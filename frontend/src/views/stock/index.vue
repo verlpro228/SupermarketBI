@@ -136,12 +136,12 @@ onMounted(() => {
     </div>
 
     <el-table v-loading="loading" :data="rows" border stripe>
-      <el-table-column prop="name" label="商品" min-width="170" show-overflow-tooltip />
-      <el-table-column prop="barcode" label="条码" width="140" show-overflow-tooltip />
-      <el-table-column label="分类" width="110">
+      <el-table-column prop="name" label="商品" min-width="150" show-overflow-tooltip />
+      <el-table-column prop="barcode" label="条码" width="135" show-overflow-tooltip />
+      <el-table-column label="分类" width="90">
         <template #default="{ row }">{{ row.category_name || '-' }}</template>
       </el-table-column>
-      <el-table-column label="当前库存" width="120" align="right">
+      <el-table-column label="当前库存" width="90" align="right">
         <template #default="{ row }">
           <span :class="{ 'low-stock': row.is_low_stock }">
             {{ formatQty(row.total_qty) }}
@@ -151,30 +151,30 @@ onMounted(() => {
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="安全库存" width="100" align="right">
+      <el-table-column label="安全库存" width="85" align="right">
         <template #default="{ row }">{{ formatQty(row.safe_stock) }}</template>
       </el-table-column>
-      <el-table-column v-if="isAdmin" label="库存货值" width="120" align="right">
+      <el-table-column v-if="isAdmin" label="库存货值" width="95" align="right">
         <template #default="{ row }">{{ formatMoney(row.stock_value) }}</template>
       </el-table-column>
-      <el-table-column label="最近到期日" width="110" align="center">
+      <el-table-column label="最近到期日" width="108" align="center">
         <template #default="{ row }">{{ row.nearest_expiry || '-' }}</template>
       </el-table-column>
-      <el-table-column label="剩余天数" width="110" align="center">
+      <el-table-column label="剩余天数" width="85" align="center">
         <template #default="{ row }">
           <span :class="{ expired: row.days_left !== null && row.days_left < 0 }">
             {{ formatDaysLeft(row.days_left) }}
           </span>
         </template>
       </el-table-column>
-      <el-table-column label="状态" width="90" align="center">
+      <el-table-column label="状态" width="70" align="center">
         <template #default="{ row }">
           <el-tag :type="row.product_status === 1 ? 'success' : 'info'" size="small">
             {{ row.product_status === 1 ? '正常' : '已停用' }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" :width="isAdmin ? 160 : 100" fixed="right">
+      <el-table-column label="操作" :width="isAdmin ? 140 : 90" fixed="right">
         <template #default="{ row }">
           <el-button link type="primary" @click="openRecords(row)">流水</el-button>
           <el-button v-if="isAdmin" link type="warning" @click="openAdjust(row)">调整库存</el-button>

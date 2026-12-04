@@ -143,37 +143,37 @@ onMounted(() => {
     </div>
 
     <el-table v-loading="loading" :data="rows" border stripe>
-      <el-table-column prop="barcode" label="条码" min-width="140" show-overflow-tooltip />
-      <el-table-column prop="name" label="商品名称" min-width="180" show-overflow-tooltip />
-      <el-table-column label="分类" width="110">
+      <el-table-column prop="barcode" label="条码" width="135" show-overflow-tooltip />
+      <el-table-column prop="name" label="商品名称" min-width="150" show-overflow-tooltip />
+      <el-table-column label="分类" width="90">
         <template #default="{ row }">{{ row.category_name || '-' }}</template>
       </el-table-column>
-      <el-table-column label="规格" width="130" show-overflow-tooltip>
+      <el-table-column label="规格" width="110" show-overflow-tooltip>
         <template #default="{ row }">{{ row.spec || '-' }}</template>
       </el-table-column>
-      <el-table-column label="单位" width="70" align="center">
+      <el-table-column label="单位" width="60" align="center">
         <template #default="{ row }">{{ row.unit || '-' }}</template>
       </el-table-column>
-      <el-table-column v-if="isAdmin" label="进价" width="100" align="right">
+      <el-table-column v-if="isAdmin" label="进价" width="80" align="right">
         <template #default="{ row }">{{ formatQty(row.purchase_price) }}</template>
       </el-table-column>
-      <el-table-column label="售价" width="100" align="right">
+      <el-table-column label="售价" width="80" align="right">
         <template #default="{ row }">{{ formatQty(row.sale_price) }}</template>
       </el-table-column>
-      <el-table-column label="安全库存" width="100" align="right">
+      <el-table-column label="安全库存" width="85" align="right">
         <template #default="{ row }">{{ formatQty(row.safe_stock) }}</template>
       </el-table-column>
-      <el-table-column label="保质期" width="90" align="center">
+      <el-table-column label="保质期" width="80" align="center">
         <template #default="{ row }">{{ row.shelf_life_days }} 天</template>
       </el-table-column>
-      <el-table-column label="状态" width="90" align="center">
+      <el-table-column label="状态" width="70" align="center">
         <template #default="{ row }">
           <el-tag :type="row.status === 1 ? 'success' : 'info'" size="small">
             {{ row.status === 1 ? '正常' : '已停用' }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column v-if="isAdmin" label="操作" width="130" fixed="right">
+      <el-table-column v-if="isAdmin" label="操作" width="135" fixed="right">
         <template #default="{ row }">
           <el-button link type="primary" @click="handleEdit(row)">编辑</el-button>
           <el-button

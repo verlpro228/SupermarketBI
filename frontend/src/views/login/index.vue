@@ -355,13 +355,13 @@ async function handleLogin() {
   font-size: 15px;
   letter-spacing: 4px;
   border-radius: 36px;
-  background: linear-gradient(135deg, #5b9bff, #3f7df3);
+  background: linear-gradient(135deg, #3d66e6, #2240ad);
   border: none;
   box-shadow: 0 10px 24px rgba(63, 125, 243, 0.28);
 }
 
 .submit-btn:hover {
-  background: linear-gradient(135deg, #6ba5ff, #4a86f5);
+  background: linear-gradient(135deg, #4a72ea, #2a4cc4);
 }
 
 .form-foot {

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { computed, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { changeMyPassword } from '@/api/auth'
+import { listExpiry } from '@/api/expiry'
 import { APP_NAME_SHORT, ROLE_LABEL } from '@/constants'
 import { filterMenuGroups } from '@/router/menu'
 import { useUserStore } from '@/stores/user'
@@ -16,8 +17,31 @@ const collapsed = ref(false)
 
 const menuGroups = computed(() => filterMenuGroups(userStore.user?.role ?? ''))
 const activeMenu = computed(() => route.path)
-const currentTitle = computed(() => (route.meta.title as string) ?? '')
 const roleLabel = computed(() => ROLE_LABEL[userStore.user?.role ?? ''] ?? '')
+
+const greeting = computed(() => {
+  const hour = new Date().getHours()
+  if (hour < 6) return '夜深了'
+  if (hour < 12) return '早上好'
+  if (hour < 14) return '中午好'
+  if (hour < 18) return '下午好'
+  return '晚上好'
+})
+
+/* 待处理临期批次数，显示在右上角铃铛角标上 */
+const expiryCount = ref(0)
+
+async function fetchExpiryCount() {
+  try {
+    const { data } = await listExpiry({ page: 1, page_size: 1 })
+    expiryCount.value = data.total
+  } catch {
+    expiryCount.value = 0
+  }
+}
+
+watch(() => route.path, fetchExpiryCount)
+onMounted(fetchExpiryCount)
 
 const pwdVisible = ref(false)
 const pwdLoading = ref(false)
@@ -67,74 +91,82 @@ async function handleLogout() {
 </script>
 
 <template>
-  <el-container class="layout">
-    <el-aside :width="collapsed ? '64px' : '210px'" class="aside">
-      <div class="logo">
-        <span class="logo-badge">
-          <el-icon :size="18"><Shop /></el-icon>
+  <div class="layout">
+    <!-- 侧边栏 -->
+    <aside class="aside" :class="{ 'is-collapsed': collapsed }">
+      <div class="brand">
+        <span class="brand-badge">
+          <el-icon :size="19"><Shop /></el-icon>
         </span>
-        <span v-show="!collapsed" class="logo-text">{{ APP_NAME_SHORT }}</span>
+        <span v-show="!collapsed" class="brand-name">{{ APP_NAME_SHORT }}</span>
       </div>
 
-      <el-menu
-        :default-active="activeMenu"
-        :collapse="collapsed"
-        :collapse-transition="false"
-        router
-        background-color="#ffffff"
-        text-color="#5a6b85"
-        active-text-color="#3f7df3"
-        class="menu"
-      >
-        <el-menu-item-group
-          v-for="(group, index) in menuGroups"
-          :key="index"
-          :title="collapsed ? '' : group.title"
+      <el-scrollbar class="menu-scroll">
+        <el-menu
+          :default-active="activeMenu"
+          :collapse="collapsed"
+          :collapse-transition="false"
+          router
+          class="menu"
         >
-          <el-menu-item v-for="item in group.items" :key="item.path" :index="item.path">
-            <el-icon><component :is="item.icon" /></el-icon>
-            <template #title>{{ item.title }}</template>
-          </el-menu-item>
-        </el-menu-item-group>
-      </el-menu>
-    </el-aside>
+          <el-menu-item-group
+            v-for="(group, index) in menuGroups"
+            :key="index"
+            :title="collapsed ? '' : group.title"
+          >
+            <el-menu-item v-for="item in group.items" :key="item.path" :index="item.path">
+              <el-icon><component :is="item.icon" /></el-icon>
+              <template #title>{{ item.title }}</template>
+            </el-menu-item>
+          </el-menu-item-group>
+        </el-menu>
+      </el-scrollbar>
 
-    <el-container>
-      <el-header class="header">
-        <div class="header-left">
-          <el-icon class="collapse-btn" :size="18" @click="collapsed = !collapsed">
-            <Fold v-if="!collapsed" />
-            <Expand v-else />
-          </el-icon>
-          <el-breadcrumb separator="/">
-            <el-breadcrumb-item>首页</el-breadcrumb-item>
-            <el-breadcrumb-item>{{ currentTitle }}</el-breadcrumb-item>
-          </el-breadcrumb>
-        </div>
-
-        <el-dropdown trigger="click">
+      <div class="aside-foot">
+        <el-dropdown trigger="click" placement="top-start">
           <span class="user-entry">
             <el-avatar :size="32" src="/images/avatar.jpg" class="user-avatar" />
-            <span class="username">{{ userStore.displayName }}</span>
-            <el-tag size="small" :type="userStore.isAdmin ? 'danger' : 'info'" effect="plain">
-              {{ roleLabel }}
-            </el-tag>
-            <el-icon><ArrowDown /></el-icon>
+            <span v-show="!collapsed" class="user-name">{{ userStore.displayName }}</span>
+            <el-icon v-show="!collapsed" class="user-arrow"><ArrowDown /></el-icon>
           </span>
           <template #dropdown>
             <el-dropdown-menu>
+              <el-dropdown-item disabled>{{ roleLabel }}</el-dropdown-item>
               <el-dropdown-item @click="openPwdDialog">修改密码</el-dropdown-item>
               <el-dropdown-item divided @click="handleLogout">退出登录</el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
-      </el-header>
+      </div>
+    </aside>
 
-      <el-main class="main">
+    <!-- 内容区 -->
+    <main class="main">
+      <header class="content-head">
+        <div class="head-left">
+          <span class="collapse-btn" @click="collapsed = !collapsed">
+            <el-icon :size="18">
+              <Fold v-if="!collapsed" />
+              <Expand v-else />
+            </el-icon>
+          </span>
+          <h1 class="greeting">{{ greeting }}，{{ userStore.displayName }}</h1>
+        </div>
+
+        <el-tooltip content="临期清单" placement="bottom">
+          <button class="icon-btn" type="button" @click="router.push('/expiry')">
+            <el-badge :value="expiryCount" :hidden="expiryCount === 0" :max="99">
+              <el-icon :size="18"><Bell /></el-icon>
+            </el-badge>
+          </button>
+        </el-tooltip>
+      </header>
+
+      <div class="content-body">
         <router-view />
-      </el-main>
-    </el-container>
-  </el-container>
+      </div>
+    </main>
+  </div>
 
   <el-dialog v-model="pwdVisible" title="修改密码" width="420px">
     <el-form label-width="88px">
@@ -158,111 +190,135 @@ async function handleLogout() {
 <style scoped lang="scss">
 .layout {
   height: 100%;
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  background: #f2f4f8;
+  box-sizing: border-box;
 }
 
+/* ---------- 侧边栏 ---------- */
 .aside {
-  background-color: #fff;
-  border-right: 1px solid #eef2f8;
+  flex: none;
+  width: 222px;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 18px;
+  overflow: hidden;
   transition: width 0.2s;
-  overflow-x: hidden;
+
+  &.is-collapsed {
+    width: 72px;
+
+    .brand {
+      padding: 0;
+      justify-content: center;
+    }
+
+    .user-entry {
+      justify-content: center;
+      padding: 6px;
+    }
+  }
 }
 
-.logo {
-  height: 64px;
+.brand {
+  height: 70px;
+  flex: none;
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 10px;
-  border-bottom: 1px solid #f2f5fa;
+  padding: 0 20px;
 }
 
-.logo-badge {
-  width: 32px;
-  height: 32px;
+.brand-badge {
+  width: 36px;
+  height: 36px;
   flex: none;
-  border-radius: 10px;
+  border-radius: 11px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #fff;
-  background: linear-gradient(135deg, #5b9bff, #3f7df3);
-  box-shadow: 0 6px 14px rgba(63, 125, 243, 0.28);
+  background: linear-gradient(135deg, #3d66e6, #1f3cb3);
+  box-shadow: 0 8px 18px rgba(43, 80, 216, 0.28);
 }
 
-.logo-text {
-  font-size: 15px;
-  font-weight: 600;
+.brand-name {
+  font-size: 17px;
+  font-weight: 700;
   letter-spacing: 0.5px;
-  color: #1b2a41;
+  color: #1e3a8a;
   white-space: nowrap;
+}
+
+.menu-scroll {
+  flex: 1;
+  min-height: 0;
 }
 
 .menu {
   border-right: none;
-  padding: 6px 0;
+  padding-bottom: 8px;
+
+  &:not(.el-menu--collapse) {
+    width: 100%;
+  }
 
   :deep(.el-menu-item) {
     height: 44px;
     line-height: 44px;
-    margin: 4px 10px;
-    border-radius: 10px;
+    margin: 3px 12px;
+    border-radius: 11px;
     font-size: 14px;
+    color: #4b5563;
   }
 
   :deep(.el-menu-item:hover) {
-    background-color: #f4f8ff;
+    background-color: #f3f5fd;
+    color: #1e3a8a;
   }
 
   :deep(.el-menu-item.is-active) {
-    background-color: #eaf2ff;
+    background-color: #e9eefb;
+    color: #1e3a8a;
     font-weight: 600;
   }
 
   :deep(.el-menu-item-group__title) {
-    padding: 12px 0 4px 22px;
-    font-size: 12px;
-    color: #9aa7bb;
-  }
-
-  :deep(.el-menu--collapse .el-menu-item) {
-    margin: 4px 8px;
+    padding: 14px 0 6px 24px;
+    font-size: 11.5px;
+    letter-spacing: 0.5px;
+    color: #a3adbf;
   }
 }
 
-.header {
-  height: 64px;
-  padding: 0 20px;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(10px);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid #eef2f8;
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.collapse-btn {
-  cursor: pointer;
-  color: #606266;
+.aside-foot {
+  flex: none;
+  padding: 10px 12px 14px;
+  border-top: 1px solid #f0f2f6;
 }
 
 .user-entry {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
   cursor: pointer;
   outline: none;
+  transition: background-color 0.15s;
+
+  &:hover {
+    background: #f4f6fa;
+  }
 }
 
 .user-avatar {
   flex: none;
   border: 2px solid #fff;
-  box-shadow: 0 2px 10px rgba(31, 45, 61, 0.18);
+  box-shadow: 0 2px 8px rgba(17, 24, 39, 0.16);
 }
 
 .user-avatar :deep(img) {
@@ -270,14 +326,107 @@ async function handleLogout() {
   object-position: center 45%;
 }
 
-.username {
+.user-name {
+  flex: 1;
+  min-width: 0;
   font-size: 14px;
-  color: #303133;
+  font-weight: 500;
+  color: #1f2937;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
+.user-arrow {
+  color: #9ca3af;
+  font-size: 12px;
+}
+
+/* ---------- 内容区 ---------- */
 .main {
-  padding: 18px;
-  background-color: #f5f7fb;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.content-head {
+  height: 76px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+}
+
+.head-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.collapse-btn {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6b7280;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+
+  &:hover {
+    background: #f3f4f6;
+    color: #1f2937;
+  }
+}
+
+.greeting {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #111827;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.icon-btn {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(17, 24, 39, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #374151;
+  cursor: pointer;
+  transition:
+    box-shadow 0.15s,
+    color 0.15s;
+
+  &:hover {
+    box-shadow: 0 6px 18px rgba(17, 24, 39, 0.16);
+    color: #2b50d8;
+  }
+}
+
+.content-body {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  padding: 4px 28px 28px;
 }
 </style>

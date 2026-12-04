@@ -184,7 +184,7 @@ const inboundTrendOption = computed<EChartsOption>(() => ({
     {
       type: 'bar',
       barMaxWidth: 12,
-      itemStyle: { color: '#5b9bff', borderRadius: [4, 4, 0, 0] },
+      itemStyle: { color: '#2b50d8', borderRadius: [4, 4, 0, 0] },
       data: analysis.value.trend.map((item) => item.quantity),
     },
   ],
@@ -210,7 +210,7 @@ const supplierOption = computed<EChartsOption>(() => ({
     {
       type: 'bar',
       barMaxWidth: 11,
-      itemStyle: { color: '#7aa9ff', borderRadius: [0, 6, 6, 0] },
+      itemStyle: { color: '#5c7ae0', borderRadius: [0, 6, 6, 0] },
       label: {
         show: true,
         position: 'right',
@@ -224,6 +224,7 @@ const supplierOption = computed<EChartsOption>(() => ({
 }))
 
 const inboundCategoryOption = computed<EChartsOption>(() => ({
+  color: ['#2b50d8', '#7c93e6', '#34c3c3', '#f5a623', '#ef5350', '#9aa3b2'],
   tooltip: { trigger: 'item', formatter: '{b}: {c}（{d}%）' },
   legend: {
     bottom: 0,

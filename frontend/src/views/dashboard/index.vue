@@ -21,10 +21,13 @@ const userStore = useUserStore()
 const isAdmin = computed(() => userStore.isAdmin)
 
 const LEVEL_COLOR: Record<string, string> = {
-  expired: '#f56c6c',
-  urgent: '#ffb020',
-  warning: '#5b9bff',
+  expired: '#ef5350',
+  urgent: '#f5a623',
+  warning: '#2b50d8',
 }
+
+const AXIS_LABEL = { color: '#9aa3b2', fontSize: 11 }
+const SPLIT_LINE = { lineStyle: { color: '#f0f2f6' } }
 
 const loading = ref(false)
 const days = ref(30)
@@ -48,15 +51,13 @@ const cards = computed(() => {
       key: 'product',
       label: '商品总数',
       value: formatQty(kpi.value.product_count),
-      icon: 'Goods',
-      color: '#5b9bff',
+      sub: '启用中的商品档案',
     },
     {
       key: 'stock',
       label: '库存总量',
       value: formatQty(kpi.value.total_stock),
-      icon: 'Box',
-      color: '#67c23a',
+      sub: '当前在库数量',
     },
   ]
 
@@ -65,8 +66,7 @@ const cards = computed(() => {
       key: 'value',
       label: '库存货值',
       value: formatMoney(kpi.value.stock_value),
-      icon: 'Money',
-      color: '#e6a23c',
+      sub: '按当前进价估算',
     })
   }
 
@@ -74,14 +74,13 @@ const cards = computed(() => {
     key: 'expiry',
     label: '临期商品数',
     value: formatQty(kpi.value.expiry_count),
-    icon: 'AlarmClock',
-    color: '#f56c6c',
+    sub: '预警阈值内到期',
   })
 
   return list
 })
 
-/* ---------- 1. 出入库趋势 ---------- */
+/* ---------- 出入库趋势 ---------- */
 const trendOption = computed<EChartsOption>(() => ({
   tooltip: { trigger: 'axis' },
   legend: { data: ['入库量', '出库量'], top: 0, itemWidth: 12, itemHeight: 8 },
@@ -91,20 +90,17 @@ const trendOption = computed<EChartsOption>(() => ({
     boundaryGap: false,
     data: trend.value.map((item) => item.label),
     axisTick: { show: false },
-    axisLine: { lineStyle: { color: '#e7edf6' } },
+    axisLine: { lineStyle: { color: '#e9ecf2' } },
     axisLabel: {
-      color: '#8493a8',
-      fontSize: 11,
+      ...AXIS_LABEL,
       formatter: (value: string) => value.slice(5),
       rotate: trend.value.length > 45 ? 45 : 0,
     },
   },
   yAxis: {
     type: 'value',
-    name: '数量',
-    nameTextStyle: { color: '#8493a8', fontSize: 11 },
-    splitLine: { lineStyle: { color: '#f2f5fa' } },
-    axisLabel: { color: '#8493a8', fontSize: 11 },
+    splitLine: SPLIT_LINE,
+    axisLabel: AXIS_LABEL,
   },
   series: [
     {
@@ -113,8 +109,9 @@ const trendOption = computed<EChartsOption>(() => ({
       smooth: true,
       showSymbol: false,
       data: trend.value.map((item) => item.inbound),
-      itemStyle: { color: '#5b9bff' },
-      areaStyle: { color: 'rgba(91,155,255,0.14)' },
+      itemStyle: { color: '#2b50d8' },
+      lineStyle: { width: 2.5 },
+      areaStyle: { color: 'rgba(43, 80, 216, 0.10)' },
     },
     {
       name: '出库量',
@@ -122,14 +119,16 @@ const trendOption = computed<EChartsOption>(() => ({
       smooth: true,
       showSymbol: false,
       data: trend.value.map((item) => item.outbound),
-      itemStyle: { color: '#ffb020' },
-      areaStyle: { color: 'rgba(255,176,32,0.14)' },
+      itemStyle: { color: '#f5a623' },
+      lineStyle: { width: 2.5 },
+      areaStyle: { color: 'rgba(245, 166, 35, 0.10)' },
     },
   ],
 }))
 
-/* ---------- 2. 分类库存货值占比 ---------- */
+/* ---------- 分类库存货值占比 ---------- */
 const pieOption = computed<EChartsOption>(() => ({
+  color: ['#2b50d8', '#7c93e6', '#34c3c3', '#f5a623', '#ef5350', '#9aa3b2'],
   tooltip: {
     trigger: 'item',
     formatter: (params) => {
@@ -143,7 +142,7 @@ const pieOption = computed<EChartsOption>(() => ({
     itemWidth: 9,
     itemHeight: 9,
     itemGap: 10,
-    textStyle: { fontSize: 11 },
+    textStyle: { fontSize: 11, color: '#6b7280' },
   },
   series: [
     {
@@ -161,7 +160,7 @@ const pieOption = computed<EChartsOption>(() => ({
   ],
 }))
 
-/* ---------- 3. 分类出入库对比 ---------- */
+/* ---------- 分类出入库对比 ---------- */
 const flowOption = computed<EChartsOption>(() => ({
   tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
   legend: { data: ['入库量', '出库量'], top: 0, itemWidth: 12, itemHeight: 8 },
@@ -170,25 +169,12 @@ const flowOption = computed<EChartsOption>(() => ({
     type: 'category',
     data: categoryFlow.value.map((item) => item.category),
     axisTick: { show: false },
-    axisLine: { lineStyle: { color: '#e7edf6' } },
-    axisLabel: { color: '#8493a8', fontSize: 11 },
+    axisLine: { lineStyle: { color: '#e9ecf2' } },
+    axisLabel: AXIS_LABEL,
   },
-  // 入库与出库量级差距大，用双轴保证两边都看得清
   yAxis: [
-    {
-      type: 'value',
-      name: '入库',
-      nameTextStyle: { color: '#8493a8', fontSize: 11 },
-      splitLine: { lineStyle: { color: '#f2f5fa' } },
-      axisLabel: { color: '#8493a8', fontSize: 11 },
-    },
-    {
-      type: 'value',
-      name: '出库',
-      nameTextStyle: { color: '#8493a8', fontSize: 11 },
-      splitLine: { show: false },
-      axisLabel: { color: '#8493a8', fontSize: 11 },
-    },
+    { type: 'value', name: '入库', nameTextStyle: AXIS_LABEL, splitLine: SPLIT_LINE, axisLabel: AXIS_LABEL },
+    { type: 'value', name: '出库', nameTextStyle: AXIS_LABEL, splitLine: { show: false }, axisLabel: AXIS_LABEL },
   ],
   series: [
     {
@@ -196,7 +182,7 @@ const flowOption = computed<EChartsOption>(() => ({
       type: 'bar',
       yAxisIndex: 0,
       barMaxWidth: 20,
-      itemStyle: { color: '#5b9bff', borderRadius: [6, 6, 0, 0] },
+      itemStyle: { color: '#2b50d8', borderRadius: [6, 6, 0, 0] },
       data: categoryFlow.value.map((item) => item.inbound),
     },
     {
@@ -204,16 +190,16 @@ const flowOption = computed<EChartsOption>(() => ({
       type: 'bar',
       yAxisIndex: 1,
       barMaxWidth: 20,
-      itemStyle: { color: '#ffb020', borderRadius: [6, 6, 0, 0] },
+      itemStyle: { color: '#f5a623', borderRadius: [6, 6, 0, 0] },
       data: categoryFlow.value.map((item) => item.outbound),
     },
   ],
 }))
 
-/* ---------- 4. 临期批次分档 ---------- */
+/* ---------- 临期批次分档 ---------- */
 const expiryOption = computed<EChartsOption>(() => ({
   tooltip: { trigger: 'item', formatter: '{b}: {c} 个批次（{d}%）' },
-  legend: { bottom: 0, itemWidth: 10, itemHeight: 10 },
+  legend: { bottom: 0, itemWidth: 9, itemHeight: 9, textStyle: { fontSize: 11, color: '#6b7280' } },
   series: [
     {
       type: 'pie',
@@ -230,7 +216,7 @@ const expiryOption = computed<EChartsOption>(() => ({
   ],
 }))
 
-/* ---------- 5. 库存货值 Top 10 ---------- */
+/* ---------- 库存货值 Top 10 ---------- */
 const valueOption = computed<EChartsOption>(() => ({
   tooltip: {
     trigger: 'axis',
@@ -238,28 +224,24 @@ const valueOption = computed<EChartsOption>(() => ({
     valueFormatter: (value) => formatMoney(value as number),
   },
   grid: { left: 6, right: 62, top: 10, bottom: 6, containLabel: true },
-  xAxis: {
-    type: 'value',
-    splitLine: { lineStyle: { color: '#f2f5fa' } },
-    axisLabel: { color: '#8493a8', fontSize: 11 },
-  },
+  xAxis: { type: 'value', splitLine: SPLIT_LINE, axisLabel: AXIS_LABEL },
   yAxis: {
     type: 'category',
     inverse: true,
     data: topValueProducts.value.map((item) => item.name),
     axisTick: { show: false },
     axisLine: { show: false },
-    axisLabel: { color: '#5a6b85', fontSize: 11, width: 92, overflow: 'truncate' },
+    axisLabel: { color: '#4b5563', fontSize: 11, width: 92, overflow: 'truncate' },
   },
   series: [
     {
       type: 'bar',
       barMaxWidth: 14,
-      itemStyle: { color: '#7aa9ff', borderRadius: [0, 7, 7, 0] },
+      itemStyle: { color: '#5c7ae0', borderRadius: [0, 7, 7, 0] },
       label: {
         show: true,
         position: 'right',
-        color: '#8794a8',
+        color: '#8a94a6',
         fontSize: 10,
         formatter: (params) => formatMoney(Number(params.value)),
       },
@@ -268,7 +250,7 @@ const valueOption = computed<EChartsOption>(() => ({
   ],
 }))
 
-/* ---------- 6. 低库存缺口 Top 10 ---------- */
+/* ---------- 低库存缺口 Top 10 ---------- */
 const lowStockOption = computed<EChartsOption>(() => ({
   tooltip: {
     trigger: 'axis',
@@ -276,24 +258,20 @@ const lowStockOption = computed<EChartsOption>(() => ({
     valueFormatter: (value) => `${formatQty(value as number)}`,
   },
   grid: { left: 6, right: 52, top: 10, bottom: 6, containLabel: true },
-  xAxis: {
-    type: 'value',
-    splitLine: { lineStyle: { color: '#f2f5fa' } },
-    axisLabel: { color: '#8493a8', fontSize: 11 },
-  },
+  xAxis: { type: 'value', splitLine: SPLIT_LINE, axisLabel: AXIS_LABEL },
   yAxis: {
     type: 'category',
     inverse: true,
     data: lowStockProducts.value.map((item) => item.name),
     axisTick: { show: false },
     axisLine: { show: false },
-    axisLabel: { color: '#5a6b85', fontSize: 11, width: 92, overflow: 'truncate' },
+    axisLabel: { color: '#4b5563', fontSize: 11, width: 92, overflow: 'truncate' },
   },
   series: [
     {
       type: 'bar',
       barMaxWidth: 14,
-      itemStyle: { color: '#ff9d8f', borderRadius: [0, 7, 7, 0] },
+      itemStyle: { color: '#f28b82', borderRadius: [0, 7, 7, 0] },
       label: {
         show: true,
         position: 'right',
@@ -330,17 +308,8 @@ onMounted(fetchData)
 
 <template>
   <div v-loading="loading">
-    <div class="header-bar">
-      <div>
-        <div class="page-title">数据看板</div>
-        <div class="page-sub">
-          {{
-            isAdmin
-              ? '库存整体概览与流动趋势'
-              : '库存整体概览（金额类指标对库管员隐藏）'
-          }}
-        </div>
-      </div>
+    <div class="toolbar">
+      <span class="toolbar-sub">库存概览与流动趋势</span>
       <el-radio-group v-model="days">
         <el-radio-button :value="7">近 7 天</el-radio-button>
         <el-radio-button :value="30">近 30 天</el-radio-button>
@@ -348,128 +317,157 @@ onMounted(fetchData)
       </el-radio-group>
     </div>
 
-    <el-row :gutter="16">
-      <el-col v-for="card in cards" :key="card.key" :xs="12" :md="24 / cards.length">
-        <el-card shadow="never" class="kpi-card">
-          <div class="kpi-inner">
-            <div>
-              <div class="kpi-label">{{ card.label }}</div>
-              <div class="kpi-value">{{ card.value }}</div>
-            </div>
-            <el-icon :size="34" :color="card.color">
-              <component :is="card.icon" />
-            </el-icon>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
+    <!-- KPI：合并为一条，竖线分隔 -->
+    <div class="kpi-card">
+      <div v-for="card in cards" :key="card.key" class="kpi-item">
+        <div class="kpi-label">{{ card.label }}</div>
+        <div class="kpi-value">{{ card.value }}</div>
+        <div class="kpi-sub">{{ card.sub }}</div>
+      </div>
+    </div>
 
     <!-- 第一组：趋势 + 分类货值 -->
     <el-row :gutter="16">
       <el-col :xs="24" :md="isAdmin ? 16 : 24">
-        <el-card shadow="never" header="出入库趋势" class="chart-card">
+        <div class="panel-card">
+          <div class="panel-head">
+            <span class="panel-title">出入库趋势</span>
+            <span class="panel-extra">近 {{ days }} 天</span>
+          </div>
           <BaseChart :option="trendOption" height="320px" />
-        </el-card>
+        </div>
       </el-col>
       <el-col v-if="isAdmin" :xs="24" :md="8">
-        <el-card shadow="never" header="分类库存货值占比" class="chart-card">
+        <div class="panel-card">
+          <div class="panel-head">
+            <span class="panel-title">分类库存货值占比</span>
+          </div>
           <BaseChart v-if="!isEmptyPie" :option="pieOption" height="320px" />
           <el-empty v-else description="暂无库存数据" :image-size="70" />
-        </el-card>
+        </div>
       </el-col>
     </el-row>
 
     <!-- 第二组：分类出入库对比 + 临期分档 -->
     <el-row :gutter="16">
       <el-col :xs="24" :md="12">
-        <el-card shadow="never" header="分类出入库对比" class="chart-card">
+        <div class="panel-card">
+          <div class="panel-head">
+            <span class="panel-title">分类出入库对比</span>
+          </div>
           <BaseChart v-if="categoryFlow.length" :option="flowOption" height="300px" />
           <el-empty v-else description="所选区间暂无出入库记录" :image-size="70" />
-        </el-card>
+        </div>
       </el-col>
       <el-col :xs="24" :md="12">
-        <el-card shadow="never" header="临期批次分档" class="chart-card">
-          <BaseChart
-            v-if="expiryDistribution.length"
-            :option="expiryOption"
-            height="300px"
-          />
+        <div class="panel-card">
+          <div class="panel-head">
+            <span class="panel-title">临期批次分档</span>
+          </div>
+          <BaseChart v-if="expiryDistribution.length" :option="expiryOption" height="300px" />
           <el-empty v-else description="暂无临期批次" :image-size="70" />
-        </el-card>
+        </div>
       </el-col>
     </el-row>
 
     <!-- 第三组：货值排行 + 低库存排行 -->
     <el-row :gutter="16">
       <el-col v-if="isAdmin" :xs="24" :md="12">
-        <el-card shadow="never" header="库存货值 Top 10 商品" class="chart-card">
-          <BaseChart
-            v-if="topValueProducts.length"
-            :option="valueOption"
-            height="320px"
-          />
+        <div class="panel-card">
+          <div class="panel-head">
+            <span class="panel-title">库存货值 Top 10 商品</span>
+          </div>
+          <BaseChart v-if="topValueProducts.length" :option="valueOption" height="320px" />
           <el-empty v-else description="暂无库存数据" :image-size="70" />
-        </el-card>
+        </div>
       </el-col>
       <el-col :xs="24" :md="isAdmin ? 12 : 24">
-        <el-card shadow="never" header="低库存缺口 Top 10" class="chart-card">
-          <BaseChart
-            v-if="lowStockProducts.length"
-            :option="lowStockOption"
-            height="320px"
-          />
+        <div class="panel-card">
+          <div class="panel-head">
+            <span class="panel-title">低库存缺口 Top 10</span>
+          </div>
+          <BaseChart v-if="lowStockProducts.length" :option="lowStockOption" height="320px" />
           <el-empty v-else description="库存充足，暂无低库存商品" :image-size="70" />
-        </el-card>
+        </div>
       </el-col>
     </el-row>
   </div>
 </template>
 
 <style scoped lang="scss">
-.header-bar {
+.toolbar {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   margin-bottom: 16px;
   flex-wrap: wrap;
   gap: 12px;
 }
 
-.page-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #1b2a41;
-}
-
-.page-sub {
-  color: #8b98ac;
+.toolbar-sub {
   font-size: 13px;
-  margin-top: 4px;
+  color: #8a94a6;
 }
 
+/* ---------- KPI 合并条 ---------- */
 .kpi-card {
-  margin-bottom: 16px;
-}
-
-.chart-card {
-  margin-bottom: 16px;
-}
-
-.kpi-inner {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  margin-bottom: 16px;
+  background: #fff;
+  border: 1px solid var(--app-line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.kpi-item {
+  flex: 1;
+  min-width: 0;
+  padding: 20px 24px;
+
+  & + & {
+    border-left: 1px solid var(--app-line);
+  }
 }
 
 .kpi-label {
-  color: #8b98ac;
   font-size: 13px;
-  margin-bottom: 8px;
+  color: #8a94a6;
 }
 
 .kpi-value {
-  font-size: 26px;
-  font-weight: 600;
-  color: #1b2a41;
+  margin: 8px 0 6px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #1e3a8a;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-sub {
+  font-size: 12px;
+  color: #a3adbf;
+}
+
+/* ---------- 图表面板 ---------- */
+.panel-card {
+  margin-bottom: 16px;
+}
+
+@media (max-width: 768px) {
+  .kpi-card {
+    flex-wrap: wrap;
+  }
+
+  .kpi-item {
+    flex: 1 1 50%;
+  }
+
+  .kpi-item:nth-child(odd) {
+    border-left: none;
+  }
+
+  .kpi-item:nth-child(n + 3) {
+    border-top: 1px solid var(--app-line);
+  }
 }
 </style>

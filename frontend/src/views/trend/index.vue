@@ -42,8 +42,8 @@ const chartOption = computed<EChartsOption>(() => ({
       smooth: true,
       showSymbol: items.value.length <= 31,
       data: items.value.map((item) => item.inbound),
-      itemStyle: { color: '#409EFF' },
-      areaStyle: { color: 'rgba(64,158,255,0.12)' },
+      itemStyle: { color: '#2b50d8' },
+      areaStyle: { color: 'rgba(43, 80, 216, 0.10)' },
     },
     {
       name: '出库量',
@@ -51,8 +51,8 @@ const chartOption = computed<EChartsOption>(() => ({
       smooth: true,
       showSymbol: items.value.length <= 31,
       data: items.value.map((item) => item.outbound),
-      itemStyle: { color: '#E6A23C' },
-      areaStyle: { color: 'rgba(230,162,60,0.12)' },
+      itemStyle: { color: '#f5a623' },
+      areaStyle: { color: 'rgba(245, 166, 35, 0.10)' },
     },
   ],
 }))
@@ -156,10 +156,10 @@ onMounted(fetchData)
 }
 
 .summary-value.inbound {
-  color: #409eff;
+  color: #2b50d8;
 }
 
 .summary-value.outbound {
-  color: #e6a23c;
+  color: #d98e12;
 }
 </style>
