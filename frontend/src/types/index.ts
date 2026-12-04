@@ -4,10 +4,17 @@ export interface UserInfo {
   id: number
   username: string
   real_name: string | null
+  signature?: string | null
   role: UserRole
   status: number
   last_login_at: string | null
   created_at?: string | null
+}
+
+/** 本人可修改的资料 */
+export interface ProfileUpdatePayload {
+  real_name: string
+  signature: string | null
 }
 
 export interface UserListQuery extends PageQuery {

@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from app.core.deps import CurrentUser
 from app.core.response import success
 from app.db.session import get_db
-from app.schemas.user import ChangePasswordPayload, LoginPayload, UserOut
+from app.schemas.user import ChangePasswordPayload, LoginPayload, ProfileUpdate, UserOut
 from app.services import auth as auth_service
 
 router = APIRouter()
@@ -29,3 +29,12 @@ def change_password(
 ):
     auth_service.change_own_password(db, current_user, payload)
     return success(message="密码修改成功")
+
+
+@router.put("/profile", summary="修改本人资料")
+def update_profile(
+    payload: ProfileUpdate,
+    current_user: CurrentUser,
+    db: Session = Depends(get_db),
+):
+    return success(auth_service.update_own_profile(db, current_user, payload).model_dump())

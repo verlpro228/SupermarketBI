@@ -43,6 +43,10 @@ export const MENU_GROUPS: MenuGroup[] = [
       { path: '/users', title: '用户管理', icon: 'User', roles: ['admin'] },
     ],
   },
+  {
+    title: '个人',
+    items: [{ path: '/account', title: '账号管理', icon: 'Avatar' }],
+  },
 ]
 
 /** 按角色过滤菜单，过滤后为空的分组自动隐藏 */

@@ -68,6 +68,12 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/views/user/index.vue'),
         meta: { title: '用户管理', icon: 'User', roles: ['admin'] },
       },
+      {
+        path: 'account',
+        name: 'Account',
+        component: () => import('@/views/account/index.vue'),
+        meta: { title: '账号管理', icon: 'Avatar' },
+      },
     ],
   },
   {

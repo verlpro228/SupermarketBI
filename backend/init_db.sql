@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS `sys_user` (
   `username`      VARCHAR(50)  NOT NULL COMMENT '登录账号',
   `password_hash` VARCHAR(255) NOT NULL COMMENT '密码哈希',
   `real_name`     VARCHAR(50)  DEFAULT NULL COMMENT '姓名',
+  `signature`     VARCHAR(50)  DEFAULT NULL COMMENT '个性签名',
   `role`          VARCHAR(20)  NOT NULL DEFAULT 'keeper' COMMENT 'admin 管理员 / keeper 库管员',
   `status`        SMALLINT NOT NULL DEFAULT 1 COMMENT '1 启用 0 禁用',
   `last_login_at` DATETIME DEFAULT NULL COMMENT '最后登录时间',

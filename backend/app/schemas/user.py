@@ -19,6 +19,7 @@ class UserOut(BaseModel):
     id: int
     username: str
     real_name: str | None = None
+    signature: str | None = None
     role: str
     status: int
     last_login_at: datetime | None = None
@@ -27,6 +28,15 @@ class UserOut(BaseModel):
     @field_serializer("last_login_at", "created_at")
     def _serialize_datetime(self, value: datetime | None) -> str | None:
         return value.strftime("%Y-%m-%d %H:%M:%S") if value else None
+
+
+class ProfileUpdate(BaseModel):
+    """本人可修改的资料：姓名与个性签名，不含角色与状态。"""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    real_name: str = Field(..., min_length=1, max_length=50, description="姓名")
+    signature: str | None = Field(None, max_length=50, description="个性签名，留空表示清除")
 
 
 class LoginOut(BaseModel):

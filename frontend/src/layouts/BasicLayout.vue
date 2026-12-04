@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import { changeMyPassword } from '@/api/auth'
 import { listExpiry } from '@/api/expiry'
 import { APP_NAME_SHORT, ROLE_LABEL } from '@/constants'
 import { filterMenuGroups } from '@/router/menu'
@@ -28,6 +27,9 @@ const greeting = computed(() => {
   return '晚上好'
 })
 
+/* 个性签名，显示在问候语下方 */
+const signature = computed(() => userStore.user?.signature?.trim() || '')
+
 /* 待处理临期批次数，显示在右上角铃铛角标上 */
 const expiryCount = ref(0)
 
@@ -41,46 +43,10 @@ async function fetchExpiryCount() {
 }
 
 watch(() => route.path, fetchExpiryCount)
-onMounted(fetchExpiryCount)
-
-const pwdVisible = ref(false)
-const pwdLoading = ref(false)
-const pwdForm = reactive({ old_password: '', new_password: '', confirm_password: '' })
-
-function openPwdDialog() {
-  pwdForm.old_password = ''
-  pwdForm.new_password = ''
-  pwdForm.confirm_password = ''
-  pwdVisible.value = true
-}
-
-async function submitPwd() {
-  if (!pwdForm.old_password || !pwdForm.new_password) {
-    ElMessage.warning('请填写完整')
-    return
-  }
-  if (pwdForm.new_password.length < 6) {
-    ElMessage.warning('新密码至少 6 位')
-    return
-  }
-  if (pwdForm.new_password !== pwdForm.confirm_password) {
-    ElMessage.warning('两次输入的新密码不一致')
-    return
-  }
-  pwdLoading.value = true
-  try {
-    await changeMyPassword({
-      old_password: pwdForm.old_password,
-      new_password: pwdForm.new_password,
-    })
-    ElMessage.success('密码修改成功，请重新登录')
-    pwdVisible.value = false
-    userStore.logout()
-    router.push('/login')
-  } finally {
-    pwdLoading.value = false
-  }
-}
+onMounted(() => {
+  userStore.loadProfile()
+  fetchExpiryCount()
+})
 
 async function handleLogout() {
   await ElMessageBox.confirm('确定要退出登录吗？', '提示', { type: 'warning' })
@@ -132,7 +98,7 @@ async function handleLogout() {
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item disabled>{{ roleLabel }}</el-dropdown-item>
-              <el-dropdown-item @click="openPwdDialog">修改密码</el-dropdown-item>
+              <el-dropdown-item @click="router.push('/account')">账号管理</el-dropdown-item>
               <el-dropdown-item divided @click="handleLogout">退出登录</el-dropdown-item>
             </el-dropdown-menu>
           </template>
@@ -150,7 +116,17 @@ async function handleLogout() {
               <Expand v-else />
             </el-icon>
           </span>
-          <h1 class="greeting">{{ greeting }}，{{ userStore.displayName }}</h1>
+          <div class="head-title">
+            <h1 class="greeting">{{ greeting }}，{{ userStore.displayName }}</h1>
+            <router-link
+              to="/account"
+              class="signature"
+              :class="{ 'is-empty': !signature }"
+              title="编辑个性签名"
+            >
+              {{ signature || '设置个性签名' }}
+            </router-link>
+          </div>
         </div>
 
         <el-tooltip content="临期清单" placement="bottom">
@@ -167,24 +143,6 @@ async function handleLogout() {
       </div>
     </main>
   </div>
-
-  <el-dialog v-model="pwdVisible" title="修改密码" width="420px">
-    <el-form label-width="88px">
-      <el-form-item label="原密码">
-        <el-input v-model="pwdForm.old_password" type="password" show-password />
-      </el-form-item>
-      <el-form-item label="新密码">
-        <el-input v-model="pwdForm.new_password" type="password" show-password />
-      </el-form-item>
-      <el-form-item label="确认密码">
-        <el-input v-model="pwdForm.confirm_password" type="password" show-password />
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button @click="pwdVisible = false">取消</el-button>
-      <el-button type="primary" :loading="pwdLoading" @click="submitPwd">确定</el-button>
-    </template>
-  </el-dialog>
 </template>
 
 <style scoped lang="scss">
@@ -354,7 +312,7 @@ async function handleLogout() {
 }
 
 .content-head {
-  height: 76px;
+  height: 92px;
   flex: none;
   display: flex;
   align-items: center;
@@ -389,6 +347,13 @@ async function handleLogout() {
   }
 }
 
+.head-title {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .greeting {
   margin: 0;
   font-size: 24px;
@@ -398,6 +363,32 @@ async function handleLogout() {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* 个性签名：小字号，位于问候语下方 */
+.signature {
+  align-self: flex-start;
+  max-width: 100%;
+  font-size: 13px;
+  color: #8a94a6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.15s;
+
+  &:hover {
+    color: #2b50d8;
+  }
+
+  &.is-empty {
+    color: #b4bccb;
+    border-bottom: 1px dashed #d5dae3;
+
+    &:hover {
+      color: #2b50d8;
+      border-bottom-color: #2b50d8;
+    }
+  }
 }
 
 .icon-btn {

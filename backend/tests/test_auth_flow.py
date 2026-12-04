@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 
-from app.core.security import hash_password
+from app.core.security import create_access_token, hash_password
 from app.db.session import SessionLocal
 from app.models.user import User
 
@@ -185,5 +185,42 @@ def test_change_own_password_persists(client: TestClient):
         "/api/v1/auth/login", json={"username": username, "password": "Changed@123"}
     ).json()
     assert new_login["code"] == 0
+
+    _cleanup_user(username)
+
+
+def test_update_own_profile(client: TestClient):
+    """本人可改姓名与个性签名，但不能借此修改角色。"""
+    username = "t_profile"
+    _create_temp_user(username, "Origin@123")
+
+    db = SessionLocal()
+    try:
+        user = db.query(User).filter(User.username == username).first()
+        token = create_access_token(user.id, {"role": user.role})
+    finally:
+        db.close()
+    headers = {"Authorization": f"Bearer {token}"}
+
+    body = client.put(
+        "/api/v1/auth/profile",
+        headers=headers,
+        json={"real_name": "  新名字  ", "signature": "认真管好每一批货", "role": "admin"},
+    ).json()
+    assert body["code"] == 0, body
+    assert body["data"]["real_name"] == "新名字"
+    assert body["data"]["signature"] == "认真管好每一批货"
+    assert body["data"]["role"] == "keeper"
+
+    blank_name = client.put(
+        "/api/v1/auth/profile", headers=headers, json={"real_name": "   "}
+    ).json()
+    assert blank_name["code"] != 0
+
+    cleared = client.put(
+        "/api/v1/auth/profile", headers=headers, json={"real_name": "新名字", "signature": ""}
+    ).json()
+    assert cleared["code"] == 0
+    assert cleared["data"]["signature"] is None
 
     _cleanup_user(username)

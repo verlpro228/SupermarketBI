@@ -18,6 +18,7 @@ class User(Base, TimestampMixin):
         String(255), nullable=False, comment="密码哈希"
     )
     real_name: Mapped[str | None] = mapped_column(String(50), comment="姓名")
+    signature: Mapped[str | None] = mapped_column(String(50), comment="个性签名")
     role: Mapped[str] = mapped_column(
         String(20), nullable=False, default="keeper", index=True, comment="admin/keeper"
     )

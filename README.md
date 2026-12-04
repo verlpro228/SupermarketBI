@@ -41,6 +41,7 @@
 | 模块 | 能力 |
 | :--- | :--- |
 | 用户管理 | 新增、编辑、启禁用、重置密码；不能禁用自己、不能自降角色、至少保留一个启用的管理员 |
+| 账号管理 | 所有角色可用：修改本人姓名、个性签名与密码；签名显示在首页问候语下方 |
 | 商品分类 | 分类增改、逻辑停用；分类下存在启用商品时拒绝停用，避免出现孤儿商品 |
 | 商品管理 | 条码唯一校验、按分类筛选、逻辑删除；进价字段仅管理员可见可改 |
 
@@ -211,7 +212,7 @@ SupermarkeBI/
 │   ├── scripts/
 │   │   ├── seed.py        # 初始化入口
 │   │   └── demo_data.py   # 演示业务数据
-│   ├── tests/             # 18 条接口测试
+│   ├── tests/             # 19 条接口测试
 │   ├── init_db.sql
 │   └── requirements.txt
 ├── frontend/
@@ -255,11 +256,11 @@ SupermarkeBI/
 
 ## API 概览
 
-统一前缀 `/api/v1`，统一响应体 `{ code, message, data }`，共 45 个接口。
+统一前缀 `/api/v1`，统一响应体 `{ code, message, data }`，共 46 个接口。
 
 | 分组 | 接口 |
 | :--- | :--- |
-| 认证 | `POST /auth/login`、`GET /auth/profile`、`PUT /auth/password` |
+| 认证 | `POST /auth/login`、`GET /auth/profile`、`PUT /auth/profile`、`PUT /auth/password` |
 | 用户 | `GET/POST /users`、`PUT /users/{id}`、`PUT /users/{id}/status`、`PUT /users/{id}/password` |
 | 分类 | `GET/POST /categories`、`GET /categories/options`、`PUT /categories/{id}`、`PUT /categories/{id}/status`、`DELETE /categories/{id}` |
 | 商品 | `GET/POST /products`、`GET /products/options`、`PUT /products/{id}`、`PUT /products/{id}/status` |
@@ -282,7 +283,7 @@ cd backend
 .venv\Scripts\python.exe -m pytest tests -q
 ```
 
-当前 18 条用例全部通过，覆盖：
+当前 19 条用例全部通过，覆盖：
 
 - 认证与用户管理（登录、鉴权、越权、生命周期）
 - 分类与商品（判重、停用保护、进价可见性）
