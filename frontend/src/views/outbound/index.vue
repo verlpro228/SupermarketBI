@@ -431,42 +431,42 @@ onMounted(() => {
           <div class="expand-block">
             <div class="expand-title">批次扣减明细</div>
             <el-table :data="row.items" size="small" border>
-              <el-table-column prop="batch_no" label="批次号" width="160" />
-              <el-table-column prop="production_date" label="生产日期" width="120" />
-              <el-table-column prop="expiry_date" label="到期日" width="120" />
-              <el-table-column label="数量" width="100" align="right">
+              <el-table-column prop="batch_no" label="批次号" min-width="160" />
+              <el-table-column prop="production_date" label="生产日期" min-width="120" />
+              <el-table-column prop="expiry_date" label="到期日" min-width="120" />
+              <el-table-column label="数量" min-width="100" align="right">
                 <template #default="scope">{{ formatQty(scope.row.quantity) }}</template>
               </el-table-column>
-              <el-table-column label="成本价" width="100" align="right">
+              <el-table-column label="成本价" min-width="100" align="right">
                 <template #default="scope">{{ formatMoney(scope.row.cost_price) }}</template>
               </el-table-column>
-              <el-table-column label="金额" width="120" align="right">
+              <el-table-column label="金额" min-width="120" align="right">
                 <template #default="scope">{{ formatMoney(scope.row.amount) }}</template>
               </el-table-column>
             </el-table>
           </div>
         </template>
       </el-table-column>
-      <el-table-column prop="order_no" label="单号" width="150" />
+      <el-table-column prop="order_no" label="单号" min-width="150" />
       <el-table-column prop="product_name" label="商品" min-width="160" show-overflow-tooltip />
-      <el-table-column label="类型" width="100" align="center">
+      <el-table-column label="类型" min-width="100" align="center">
         <template #default="{ row }">
           <el-tag :type="row.outbound_type === 'sale' ? 'warning' : 'danger'" size="small">
             {{ row.outbound_type === 'sale' ? '销售' : '报损' }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="数量" width="100" align="right">
+      <el-table-column label="数量" min-width="100" align="right">
         <template #default="{ row }">{{ formatQty(row.total_qty) }}</template>
       </el-table-column>
-      <el-table-column label="成本金额" width="120" align="right">
+      <el-table-column label="成本金额" min-width="120" align="right">
         <template #default="{ row }">{{ formatMoney(row.total_amount) }}</template>
       </el-table-column>
       <el-table-column prop="reason" label="报损原因" min-width="140" show-overflow-tooltip>
         <template #default="{ row }">{{ row.reason || '-' }}</template>
       </el-table-column>
-      <el-table-column prop="operator_name" label="操作人" width="100" />
-      <el-table-column label="出库时间" width="170">
+      <el-table-column prop="operator_name" label="操作人" min-width="100" />
+      <el-table-column label="出库时间" min-width="170">
         <template #default="{ row }">{{ formatDateTime(row.created_at) }}</template>
       </el-table-column>
     </el-table>

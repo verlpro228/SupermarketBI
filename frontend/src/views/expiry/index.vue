@@ -257,24 +257,24 @@ onMounted(() => {
         >
           <el-table-column type="selection" width="44" />
           <el-table-column prop="product_name" label="商品" min-width="140" show-overflow-tooltip />
-          <el-table-column prop="barcode" label="条码" width="115" show-overflow-tooltip />
-          <el-table-column prop="batch_no" label="批次号" width="118" show-overflow-tooltip />
-          <el-table-column prop="production_date" label="生产日期" width="100" />
-          <el-table-column prop="expiry_date" label="到期日" width="100" />
-          <el-table-column label="剩余天数" width="102" align="center">
+          <el-table-column prop="barcode" label="条码" min-width="112" show-overflow-tooltip />
+          <el-table-column prop="batch_no" label="批次号" min-width="112" show-overflow-tooltip />
+          <el-table-column prop="production_date" label="生产日期" min-width="100" />
+          <el-table-column prop="expiry_date" label="到期日" min-width="100" />
+          <el-table-column label="剩余天数" min-width="102" align="center">
             <template #default="{ row }">
               <span :class="{ expired: row.days_left < 0 }">
                 {{ formatDaysLeft(row.days_left) }}
               </span>
             </template>
           </el-table-column>
-          <el-table-column label="数量" width="75" align="right">
+          <el-table-column label="数量" min-width="70" align="right">
             <template #default="{ row }">{{ formatQty(row.qty_remaining) }}</template>
           </el-table-column>
-          <el-table-column v-if="isAdmin" label="货值" width="88" align="right">
+          <el-table-column v-if="isAdmin" label="货值" min-width="84" align="right">
             <template #default="{ row }">{{ formatMoney(row.stock_value) }}</template>
           </el-table-column>
-          <el-table-column label="分档" width="84" align="center">
+          <el-table-column label="分档" min-width="84" align="center">
             <template #default="{ row }">
               <el-tag :type="levelTagType(row.level)" size="small">
                 {{ EXPIRY_LEVEL_LABEL[row.level] }}
@@ -333,22 +333,22 @@ onMounted(() => {
 
         <el-table v-loading="actionLoading" :data="actions" border stripe>
           <el-table-column prop="product_name" label="商品" min-width="160" show-overflow-tooltip />
-          <el-table-column prop="batch_no" label="批次号" width="150" show-overflow-tooltip />
-          <el-table-column label="处理方式" width="110" align="center">
+          <el-table-column prop="batch_no" label="批次号" min-width="150" show-overflow-tooltip />
+          <el-table-column label="处理方式" min-width="110" align="center">
             <template #default="{ row }">
               <el-tag :type="row.action === 'loss' ? 'danger' : 'warning'" size="small">
                 {{ row.action === 'loss' ? '报损' : '标记促销' }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="处理数量" width="110" align="right">
+          <el-table-column label="处理数量" min-width="110" align="right">
             <template #default="{ row }">{{ formatQty(row.quantity) }}</template>
           </el-table-column>
-          <el-table-column prop="order_no" label="关联出库单" width="150">
+          <el-table-column prop="order_no" label="关联出库单" min-width="150">
             <template #default="{ row }">{{ row.order_no || '-' }}</template>
           </el-table-column>
-          <el-table-column prop="operator_name" label="处理人" width="110" />
-          <el-table-column label="处理时间" width="170">
+          <el-table-column prop="operator_name" label="处理人" min-width="110" />
+          <el-table-column label="处理时间" min-width="170">
             <template #default="{ row }">{{ formatDateTime(row.created_at) }}</template>
           </el-table-column>
         </el-table>

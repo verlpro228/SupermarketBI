@@ -84,11 +84,11 @@ async function submit() {
 
     <el-table :data="rows" border size="small">
       <el-table-column prop="product_name" label="商品" min-width="140" show-overflow-tooltip />
-      <el-table-column prop="batch_no" label="批次号" width="150" show-overflow-tooltip />
-      <el-table-column label="剩余" width="90" align="right">
+      <el-table-column prop="batch_no" label="批次号" min-width="150" show-overflow-tooltip />
+      <el-table-column label="剩余" min-width="90" align="right">
         <template #default="{ row }">{{ formatQty(row.max) }}</template>
       </el-table-column>
-      <el-table-column label="报损数量" width="160" align="center">
+      <el-table-column label="报损数量" min-width="160" align="center">
         <template #default="{ row }">
           <el-input-number
             v-model="row.quantity"

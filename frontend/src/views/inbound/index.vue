@@ -417,25 +417,25 @@ onMounted(() => {
     </div>
 
     <el-table v-loading="listLoading" :data="records" border stripe>
-      <el-table-column prop="order_no" label="单号" width="150" />
+      <el-table-column prop="order_no" label="单号" min-width="150" />
       <el-table-column prop="product_name" label="商品" min-width="160" show-overflow-tooltip />
-      <el-table-column prop="batch_no" label="批次号" width="150" show-overflow-tooltip />
-      <el-table-column label="数量" width="100" align="right">
+      <el-table-column prop="batch_no" label="批次号" min-width="150" show-overflow-tooltip />
+      <el-table-column label="数量" min-width="100" align="right">
         <template #default="{ row }">{{ formatQty(row.quantity) }}</template>
       </el-table-column>
-      <el-table-column label="进价" width="90" align="right">
+      <el-table-column label="进价" min-width="90" align="right">
         <template #default="{ row }">{{ formatQty(row.cost_price) }}</template>
       </el-table-column>
-      <el-table-column label="金额" width="110" align="right">
+      <el-table-column label="金额" min-width="110" align="right">
         <template #default="{ row }">{{ formatQty(row.amount) }}</template>
       </el-table-column>
-      <el-table-column prop="production_date" label="生产日期" width="110" />
-      <el-table-column prop="expiry_date" label="到期日" width="110" />
-      <el-table-column prop="supplier" label="供应商" width="130" show-overflow-tooltip>
+      <el-table-column prop="production_date" label="生产日期" min-width="110" />
+      <el-table-column prop="expiry_date" label="到期日" min-width="110" />
+      <el-table-column prop="supplier" label="供应商" min-width="130" show-overflow-tooltip>
         <template #default="{ row }">{{ row.supplier || '-' }}</template>
       </el-table-column>
-      <el-table-column prop="operator_name" label="操作人" width="100" />
-      <el-table-column label="入库时间" width="170">
+      <el-table-column prop="operator_name" label="操作人" min-width="100" />
+      <el-table-column label="入库时间" min-width="170">
         <template #default="{ row }">{{ formatDateTime(row.created_at) }}</template>
       </el-table-column>
     </el-table>
