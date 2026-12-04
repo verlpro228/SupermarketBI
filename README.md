@@ -91,6 +91,7 @@
 | UI 组件 | Element Plus | 2.9.1 |
 | 图表 | ECharts（按需引入） | 5.5.1 |
 | 状态与路由 | Pinia + Vue Router | 2.3.0 / 4.5.0 |
+| 登录页动效 | GSAP | 3.15.1 |
 
 ---
 

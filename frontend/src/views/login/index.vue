@@ -8,9 +8,14 @@ import BrandLogo from '@/components/common/BrandLogo.vue'
 import { APP_NAME_SHORT, APP_SUBTITLE } from '@/constants'
 import { useUserStore } from '@/stores/user'
 
+import { useLoginMotion } from './useLoginMotion'
+
 const router = useRouter()
 const route = useRoute()
 const userStore = useUserStore()
+
+const pageRef = ref<HTMLElement>()
+const { shake, leave } = useLoginMotion(pageRef)
 
 const formRef = ref<FormInstance>()
 const loading = ref(false)
@@ -34,14 +39,22 @@ async function handleLogin() {
 
   loading.value = true
   try {
-    const result = await userStore.login(form.username, form.password)
+    try {
+      await userStore.login(form.username, form.password)
+    } catch {
+      // 错误提示由请求层统一弹出，这里只补动效反馈
+      shake()
+      return
+    }
+
+    await leave()
     ElMessage.success('登录成功')
 
     const redirect = route.query.redirect as string | undefined
     if (redirect) {
       router.replace(redirect)
     } else {
-      router.replace(result.user.role === 'admin' ? '/dashboard' : '/stock')
+      router.replace(userStore.isAdmin ? '/dashboard' : '/stock')
     }
   } finally {
     loading.value = false
@@ -50,7 +63,14 @@ async function handleLogin() {
 </script>
 
 <template>
-  <div class="login-page">
+  <div ref="pageRef" class="login-page">
+    <!-- 背景光斑 -->
+    <div class="bg-decor" aria-hidden="true">
+      <span class="blob blob-a"></span>
+      <span class="blob blob-b"></span>
+      <span class="blob blob-c"></span>
+    </div>
+
     <div class="login-shell">
       <!-- 左侧图片区 -->
       <section class="visual-panel">
@@ -130,22 +150,70 @@ async function handleLogin() {
           </footer>
         </div>
       </section>
+
+      <!-- 入场后扫过卡片表面的高光 -->
+      <span class="shell-shine" aria-hidden="true"></span>
     </div>
   </div>
 </template>
 
 <style scoped lang="scss">
+/* ---------- 页面与背景 ---------- */
 .login-page {
+  position: relative;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: #eef1f7;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 50% at 50% 0%, #f7f9ff 0%, rgba(247, 249, 255, 0) 100%),
+    #eceff6;
+}
+
+.bg-decor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(72px);
+  opacity: 0.6;
+}
+
+.blob-a {
+  width: 540px;
+  height: 540px;
+  left: -140px;
+  top: -160px;
+  background: #9db4f5;
+}
+
+.blob-b {
+  width: 480px;
+  height: 480px;
+  right: -120px;
+  bottom: -180px;
+  background: #b7d8ff;
+}
+
+.blob-c {
+  width: 320px;
+  height: 320px;
+  left: 48%;
+  bottom: -140px;
+  background: #ffe0b8;
+  opacity: 0.4;
 }
 
 /* ---------- 整体卡片 ---------- */
 .login-shell {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 42% 58%;
   width: min(940px, 100%);
@@ -153,7 +221,32 @@ async function handleLogin() {
   border-radius: 28px;
   overflow: hidden;
   background: #fff;
-  box-shadow: 0 32px 80px rgba(15, 30, 55, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow:
+    0 2px 4px rgba(15, 30, 55, 0.04),
+    0 24px 48px -12px rgba(29, 41, 88, 0.18),
+    0 48px 96px -24px rgba(29, 41, 88, 0.22);
+  transition: box-shadow 0.25s ease;
+
+  /* 登录失败时的红色描边 */
+  &.is-error {
+    box-shadow:
+      0 0 0 4px rgba(239, 83, 80, 0.22),
+      0 24px 48px -12px rgba(29, 41, 88, 0.18);
+  }
+}
+
+.shell-shine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  width: 34%;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+  transform: skewX(-18deg);
 }
 
 /* ---------- 左侧图片区 ---------- */
@@ -200,7 +293,7 @@ async function handleLogin() {
   align-items: center;
   justify-content: center;
   color: #2b50d8;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.7);
   box-shadow: 0 8px 20px rgba(8, 18, 34, 0.24);
   margin-bottom: 22px;
@@ -242,12 +335,12 @@ async function handleLogin() {
   width: 28px;
   height: 28px;
   flex: none;
-  border-radius: 9px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #3f7df3;
-  background: rgba(255, 255, 255, 0.92);
+  color: #2b50d8;
+  background: rgba(255, 255, 255, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.7);
   box-shadow: 0 4px 12px rgba(8, 18, 34, 0.2);
 }
@@ -283,14 +376,43 @@ async function handleLogin() {
 
 /* ---------- 右侧表单区 ---------- */
 .form-panel {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 48px 60px;
-  background: #fff;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fff 0%, #fbfcff 100%);
+
+  /* 右上角装饰环 */
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  &::before {
+    width: 220px;
+    height: 220px;
+    top: -84px;
+    right: -70px;
+    border: 1px solid #e9eefb;
+  }
+
+  &::after {
+    width: 132px;
+    height: 132px;
+    top: -40px;
+    right: -26px;
+    border: 1px solid #eef2fd;
+  }
 }
 
 .form-inner {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 340px;
 }
@@ -323,6 +445,12 @@ async function handleLogin() {
   font-size: 13px;
   color: #57667e;
   font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+/* 输入框获得焦点时，上方标签同步变为主题色 */
+.field:focus-within .field-label {
+  color: #2b50d8;
 }
 
 .login-form :deep(.el-form-item) {
@@ -335,6 +463,7 @@ async function handleLogin() {
   background: #fff;
   box-shadow: 0 0 0 1px #dfe6f0 inset;
   padding: 0 16px;
+  transition: box-shadow 0.2s ease;
 }
 
 .login-form :deep(.el-input__wrapper:hover) {
@@ -342,7 +471,10 @@ async function handleLogin() {
 }
 
 .login-form :deep(.el-input__wrapper.is-focus) {
-  box-shadow: 0 0 0 1.5px #3f7df3 inset;
+  background: #fff;
+  box-shadow:
+    0 0 0 1.5px #2b50d8 inset,
+    0 6px 16px rgba(43, 80, 216, 0.12);
 }
 
 .login-form :deep(.el-input__inner::placeholder) {
@@ -358,11 +490,20 @@ async function handleLogin() {
   border-radius: 36px;
   background: linear-gradient(135deg, #3d66e6, #2240ad);
   border: none;
-  box-shadow: 0 10px 24px rgba(63, 125, 243, 0.28);
-}
+  box-shadow: 0 10px 24px rgba(43, 80, 216, 0.3);
+  transition:
+    background 0.2s ease,
+    transform 0.12s ease,
+    box-shadow 0.2s ease;
 
-.submit-btn:hover {
-  background: linear-gradient(135deg, #4a72ea, #2a4cc4);
+  &:hover {
+    background: linear-gradient(135deg, #4a72ea, #2a4cc4);
+    box-shadow: 0 12px 28px rgba(43, 80, 216, 0.36);
+  }
+
+  &:active {
+    transform: scale(0.985);
+  }
 }
 
 .form-foot {
