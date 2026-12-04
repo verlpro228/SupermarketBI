@@ -143,12 +143,12 @@ onMounted(() => {
     </div>
 
     <el-table v-loading="loading" :data="rows" border stripe>
-      <el-table-column prop="barcode" label="条码" min-width="128" show-overflow-tooltip />
+      <el-table-column prop="barcode" label="条码" min-width="126" show-overflow-tooltip />
       <el-table-column prop="name" label="商品名称" min-width="170" show-overflow-tooltip />
-      <el-table-column label="分类" min-width="90">
+      <el-table-column label="分类" min-width="88">
         <template #default="{ row }">{{ row.category_name || '-' }}</template>
       </el-table-column>
-      <el-table-column label="规格" min-width="104" show-overflow-tooltip>
+      <el-table-column label="规格" min-width="100" show-overflow-tooltip>
         <template #default="{ row }">{{ row.spec || '-' }}</template>
       </el-table-column>
       <el-table-column label="单位" min-width="60" align="center">

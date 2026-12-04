@@ -63,7 +63,7 @@ onMounted(fetchList)
       <el-button type="primary" :loading="running" @click="handleRun">开始巡检</el-button>
     </div>
 
-    <el-table v-loading="loading" :data="rows" stripe class="inspection-table">
+    <el-table v-loading="loading" :data="rows" border stripe class="inspection-table">
       <el-table-column label="巡检时间" min-width="180">
         <template #default="{ row }">{{ formatDateTime(row.created_at) }}</template>
       </el-table-column>

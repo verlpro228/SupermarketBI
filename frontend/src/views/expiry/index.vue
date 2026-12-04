@@ -252,16 +252,17 @@ onMounted(() => {
         <el-table
           v-loading="loading"
           :data="rows"
+          border
           stripe
           @selection-change="handleSelectionChange"
         >
           <el-table-column type="selection" width="44" />
-          <el-table-column prop="product_name" label="商品" min-width="140" show-overflow-tooltip />
-          <el-table-column prop="barcode" label="条码" min-width="112" show-overflow-tooltip />
-          <el-table-column prop="batch_no" label="批次号" min-width="112" show-overflow-tooltip />
+          <el-table-column prop="product_name" label="商品" min-width="128" show-overflow-tooltip />
+          <el-table-column prop="barcode" label="条码" min-width="106" show-overflow-tooltip />
+          <el-table-column prop="batch_no" label="批次号" min-width="108" show-overflow-tooltip />
           <el-table-column prop="production_date" label="生产日期" min-width="100" />
           <el-table-column prop="expiry_date" label="到期日" min-width="100" />
-          <el-table-column label="剩余天数" min-width="102" align="center">
+          <el-table-column label="剩余天数" min-width="106" align="center">
             <template #default="{ row }">
               <span :class="{ expired: row.days_left < 0 }">
                 {{ formatDaysLeft(row.days_left) }}
@@ -274,14 +275,14 @@ onMounted(() => {
           <el-table-column v-if="isAdmin" label="货值" min-width="84" align="right">
             <template #default="{ row }">{{ formatMoney(row.stock_value) }}</template>
           </el-table-column>
-          <el-table-column label="分档" min-width="84" align="center">
+          <el-table-column label="分档" min-width="86" align="center">
             <template #default="{ row }">
               <el-tag :type="levelTagType(row.level)" size="small">
                 {{ EXPIRY_LEVEL_LABEL[row.level] }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="132" fixed="right">
+          <el-table-column label="操作" width="142" fixed="right">
             <template #default="{ row }">
               <el-button link type="danger" @click="openSingleLoss(row)">报损</el-button>
               <el-button link type="warning" @click="handlePromo(row)">标记促销</el-button>
