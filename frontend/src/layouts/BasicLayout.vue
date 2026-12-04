@@ -4,6 +4,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { listExpiry } from '@/api/expiry'
+import BrandLogo from '@/components/common/BrandLogo.vue'
 import { APP_NAME_SHORT, ROLE_LABEL } from '@/constants'
 import { filterMenuGroups } from '@/router/menu'
 import { useUserStore } from '@/stores/user'
@@ -62,7 +63,7 @@ async function handleLogout() {
     <aside class="aside" :class="{ 'is-collapsed': collapsed }">
       <div class="brand">
         <span class="brand-badge">
-          <el-icon :size="19"><Shop /></el-icon>
+          <BrandLogo :size="24" />
         </span>
         <span v-show="!collapsed" class="brand-name">{{ APP_NAME_SHORT }}</span>
       </div>

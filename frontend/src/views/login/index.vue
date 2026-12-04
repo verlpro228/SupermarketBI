@@ -4,6 +4,7 @@ import { ElMessage } from 'element-plus'
 import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import BrandLogo from '@/components/common/BrandLogo.vue'
 import { APP_NAME_SHORT, APP_SUBTITLE } from '@/constants'
 import { useUserStore } from '@/stores/user'
 
@@ -57,7 +58,7 @@ async function handleLogin() {
 
         <div class="visual-content">
           <span class="brand-badge">
-            <el-icon :size="20"><Shop /></el-icon>
+            <BrandLogo :size="30" />
           </span>
 
           <h1>{{ APP_NAME_SHORT }}</h1>
@@ -198,7 +199,7 @@ async function handleLogin() {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #3f7df3;
+  color: #2b50d8;
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.7);
   box-shadow: 0 8px 20px rgba(8, 18, 34, 0.24);
