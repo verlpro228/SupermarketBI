@@ -415,7 +415,7 @@ onMounted(fetchData)
   margin-bottom: 16px;
   background: #fff;
   border: 1px solid #eef0f5;
-  border-radius: 16px;
+  border-radius: var(--app-card-radius);
   box-shadow: var(--app-card-shadow);
   overflow: hidden;
 }

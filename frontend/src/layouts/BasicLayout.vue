@@ -162,7 +162,7 @@ async function handleLogout() {
   display: flex;
   flex-direction: column;
   background: #fff;
-  border-radius: 18px;
+  border-radius: var(--app-panel-radius);
   box-shadow: var(--app-panel-shadow);
   overflow: hidden;
   transition: width 0.2s;
@@ -195,7 +195,7 @@ async function handleLogout() {
   width: 36px;
   height: 36px;
   flex: none;
-  border-radius: 11px;
+  border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -229,7 +229,7 @@ async function handleLogout() {
     height: 44px;
     line-height: 44px;
     margin: 3px 12px;
-    border-radius: 11px;
+    border-radius: var(--app-pill);
     font-size: 14px;
     color: #4b5563;
   }
@@ -264,7 +264,7 @@ async function handleLogout() {
   align-items: center;
   gap: 10px;
   padding: 8px 10px;
-  border-radius: 12px;
+  border-radius: 16px;
   cursor: pointer;
   outline: none;
   transition: background-color 0.15s;
@@ -308,7 +308,7 @@ async function handleLogout() {
   display: flex;
   flex-direction: column;
   background: var(--app-canvas);
-  border-radius: 18px;
+  border-radius: var(--app-panel-radius);
   box-shadow: var(--app-panel-shadow);
   overflow: hidden;
 }
@@ -333,7 +333,7 @@ async function handleLogout() {
   flex: none;
   width: 34px;
   height: 34px;
-  border-radius: 10px;
+  border-radius: var(--app-pill);
   display: flex;
   align-items: center;
   justify-content: center;

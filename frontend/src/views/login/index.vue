@@ -149,7 +149,7 @@ async function handleLogin() {
   grid-template-columns: 42% 58%;
   width: min(940px, 100%);
   height: min(600px, 92vh);
-  border-radius: 24px;
+  border-radius: 28px;
   overflow: hidden;
   background: #fff;
   box-shadow: 0 32px 80px rgba(15, 30, 55, 0.16);
@@ -194,7 +194,7 @@ async function handleLogin() {
 .brand-badge {
   width: 44px;
   height: 44px;
-  border-radius: 13px;
+  border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -140,7 +140,7 @@ onMounted(fetchData)
   justify-content: space-between;
   align-items: center;
   background: #f7f9fc;
-  border-radius: 8px;
+  border-radius: 16px;
   padding: 12px 16px;
   margin-bottom: 12px;
 }
