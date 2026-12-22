@@ -167,22 +167,77 @@ async function handleLogin() {
   justify-content: center;
   padding: 24px;
   overflow: hidden;
-  background:
-    radial-gradient(60% 50% at 50% 0%, #f7f9ff 0%, rgba(247, 249, 255, 0) 100%),
-    #eceff6;
+  background: #edf1fa;
 }
 
 .bg-decor {
   position: absolute;
-  inset: 0;
+  inset: -48px;
   pointer-events: none;
+}
+
+/* 动态波浪渐变：宽扁的蓝色色带从右上角向右下角层层起伏流动 */
+.bg-decor::before,
+.bg-decor::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  will-change: transform;
+}
+
+.bg-decor::before {
+  background:
+    radial-gradient(ellipse 76% 28% at 84% 4%, rgba(94, 134, 246, 0) 36%, rgba(94, 134, 246, 0.55) 56%, rgba(94, 134, 246, 0) 76%),
+    radial-gradient(ellipse 82% 30% at 64% 44%, rgba(126, 164, 250, 0) 36%, rgba(126, 164, 250, 0.5) 56%, rgba(126, 164, 250, 0) 76%),
+    radial-gradient(ellipse 84% 32% at 88% 82%, rgba(150, 190, 255, 0) 34%, rgba(150, 190, 255, 0.58) 55%, rgba(150, 190, 255, 0) 76%),
+    radial-gradient(ellipse 62% 24% at 38% 98%, rgba(255, 214, 166, 0) 36%, rgba(255, 214, 166, 0.45) 56%, rgba(255, 214, 166, 0) 76%);
+  animation: bg-wave-primary 14s ease-in-out infinite;
+}
+
+.bg-decor::after {
+  background:
+    radial-gradient(ellipse 66% 24% at 96% 26%, rgba(84, 124, 240, 0) 36%, rgba(84, 124, 240, 0.4) 56%, rgba(84, 124, 240, 0) 76%),
+    radial-gradient(ellipse 72% 28% at 72% 62%, rgba(166, 192, 255, 0) 36%, rgba(166, 192, 255, 0.5) 56%, rgba(166, 192, 255, 0) 76%),
+    radial-gradient(ellipse 50% 20% at 58% 92%, rgba(255, 226, 188, 0) 36%, rgba(255, 226, 188, 0.34) 56%, rgba(255, 226, 188, 0) 76%);
+  animation: bg-wave-secondary 19s ease-in-out infinite;
+}
+
+@keyframes bg-wave-primary {
+  0%,
+  100% {
+    transform: translate3d(0, -11%, 0) rotate(-2deg) scale(1.04);
+  }
+  33% {
+    transform: translate3d(-4%, 3%, 0) rotate(3deg) scale(1.08);
+  }
+  66% {
+    transform: translate3d(3%, 12%, 0) rotate(-3deg) scale(1.02);
+  }
+}
+
+@keyframes bg-wave-secondary {
+  0%,
+  100% {
+    transform: translate3d(3%, -12%, 0) rotate(3deg) scale(1.06);
+  }
+  50% {
+    transform: translate3d(-4%, 11%, 0) rotate(-3deg) scale(1);
+  }
+}
+
+/* 系统开启「减少动态效果」时停止波浪动画 */
+@media (prefers-reduced-motion: reduce) {
+  .bg-decor::before,
+  .bg-decor::after {
+    animation: none;
+  }
 }
 
 .blob {
   position: absolute;
   border-radius: 50%;
   filter: blur(72px);
-  opacity: 0.6;
+  opacity: 0.35;
 }
 
 .blob-a {
@@ -207,7 +262,7 @@ async function handleLogin() {
   left: 48%;
   bottom: -140px;
   background: #ffe0b8;
-  opacity: 0.4;
+  opacity: 0.25;
 }
 
 /* ---------- 整体卡片 ---------- */
