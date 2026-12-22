@@ -176,56 +176,58 @@ async function handleLogin() {
   pointer-events: none;
 }
 
-/* 动态波浪渐变：宽扁的蓝色色带从右上角向右下角层层起伏流动 */
+/* 大波浪：超大尺度的连绵波带斜向持续涌动，整屏只有两三道宽大波峰 */
 .bg-decor::before,
 .bg-decor::after {
   content: '';
   position: absolute;
-  inset: -20%;
-  will-change: transform;
+  inset: -40%;
+  pointer-events: none;
+  will-change: background-position;
 }
 
+/* 横向半径超过半幅，相邻波带首尾相连形成连绵起伏的大浪 */
 .bg-decor::before {
-  background:
-    radial-gradient(ellipse 76% 28% at 84% 4%, rgba(94, 134, 246, 0) 36%, rgba(94, 134, 246, 0.34) 56%, rgba(94, 134, 246, 0) 76%),
-    radial-gradient(ellipse 82% 30% at 64% 44%, rgba(126, 164, 250, 0) 36%, rgba(126, 164, 250, 0.3) 56%, rgba(126, 164, 250, 0) 76%),
-    radial-gradient(ellipse 84% 32% at 88% 82%, rgba(150, 190, 255, 0) 34%, rgba(150, 190, 255, 0.36) 55%, rgba(150, 190, 255, 0) 76%),
-    radial-gradient(ellipse 62% 24% at 38% 98%, rgba(255, 214, 166, 0) 36%, rgba(255, 214, 166, 0.3) 56%, rgba(255, 214, 166, 0) 76%);
-  animation: bg-wave-primary 14s ease-in-out infinite;
+  background-image:
+    radial-gradient(ellipse 52% 26% at 50% 50%, rgba(96, 138, 246, 0.38) 0%, rgba(96, 138, 246, 0) 72%),
+    radial-gradient(ellipse 48% 24% at 50% 50%, rgba(146, 186, 255, 0.32) 0%, rgba(146, 186, 255, 0) 72%);
+  background-size: 1600px 760px, 1400px 680px;
+  background-position: 0 0, 700px 300px;
+  background-repeat: repeat;
+  transform: rotate(-12deg);
+  animation: water-surge-a 20s linear infinite;
 }
 
 .bg-decor::after {
-  background:
-    radial-gradient(ellipse 66% 24% at 96% 26%, rgba(84, 124, 240, 0) 36%, rgba(84, 124, 240, 0.24) 56%, rgba(84, 124, 240, 0) 76%),
-    radial-gradient(ellipse 72% 28% at 72% 62%, rgba(166, 192, 255, 0) 36%, rgba(166, 192, 255, 0.3) 56%, rgba(166, 192, 255, 0) 76%),
-    radial-gradient(ellipse 50% 20% at 58% 92%, rgba(255, 226, 188, 0) 36%, rgba(255, 226, 188, 0.22) 56%, rgba(255, 226, 188, 0) 76%);
-  animation: bg-wave-secondary 19s ease-in-out infinite;
+  background-image:
+    radial-gradient(ellipse 50% 24% at 50% 50%, rgba(118, 160, 250, 0.3) 0%, rgba(118, 160, 250, 0) 72%),
+    radial-gradient(ellipse 46% 20% at 50% 50%, rgba(255, 218, 172, 0.24) 0%, rgba(255, 218, 172, 0) 72%);
+  background-size: 1500px 720px, 1300px 620px;
+  background-position: 500px 200px, 0 0;
+  background-repeat: repeat;
+  transform: rotate(-12deg);
+  animation: water-surge-b 28s linear infinite;
 }
 
-@keyframes bg-wave-primary {
-  0%,
-  100% {
-    transform: translate3d(0, -11%, 0) rotate(-2deg) scale(1.04);
+@keyframes water-surge-a {
+  from {
+    background-position: 0 0, 700px 300px;
   }
-  33% {
-    transform: translate3d(-4%, 3%, 0) rotate(3deg) scale(1.08);
-  }
-  66% {
-    transform: translate3d(3%, 12%, 0) rotate(-3deg) scale(1.02);
-  }
-}
-
-@keyframes bg-wave-secondary {
-  0%,
-  100% {
-    transform: translate3d(3%, -12%, 0) rotate(3deg) scale(1.06);
-  }
-  50% {
-    transform: translate3d(-4%, 11%, 0) rotate(-3deg) scale(1);
+  to {
+    background-position: 1600px 760px, 2100px 980px;
   }
 }
 
-/* 系统开启「减少动态效果」时停止波浪动画 */
+@keyframes water-surge-b {
+  from {
+    background-position: 500px 200px, 0 0;
+  }
+  to {
+    background-position: -1000px -520px, 1300px 620px;
+  }
+}
+
+/* 系统开启「减少动态效果」时停止大波浪动画 */
 @media (prefers-reduced-motion: reduce) {
   .bg-decor::before,
   .bg-decor::after {
