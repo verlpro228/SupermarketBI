@@ -265,7 +265,7 @@ async function handleLogin() {
   opacity: 0.25;
 }
 
-/* ---------- 整体卡片 ---------- */
+/* ---------- 整体卡片（毛玻璃） ---------- */
 .login-shell {
   position: relative;
   z-index: 1;
@@ -275,19 +275,26 @@ async function handleLogin() {
   height: min(600px, 92vh);
   border-radius: 28px;
   overflow: hidden;
-  background: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+
+  /* 玻璃高光描边 + 越往外越柔和的多层弥散阴影，与背景自然过渡 */
   box-shadow:
-    0 2px 4px rgba(15, 30, 55, 0.04),
-    0 24px 48px -12px rgba(29, 41, 88, 0.18),
-    0 48px 96px -24px rgba(29, 41, 88, 0.22);
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 1px 0 0 rgba(255, 255, 255, 0.5),
+    0 4px 18px rgba(29, 41, 88, 0.05),
+    0 24px 56px -14px rgba(43, 80, 216, 0.16),
+    0 52px 104px -28px rgba(29, 41, 88, 0.22);
   transition: box-shadow 0.25s ease;
 
   /* 登录失败时的红色描边 */
   &.is-error {
     box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
       0 0 0 4px rgba(239, 83, 80, 0.22),
-      0 24px 48px -12px rgba(29, 41, 88, 0.18);
+      0 24px 56px -14px rgba(43, 80, 216, 0.16);
   }
 }
 
@@ -437,7 +444,7 @@ async function handleLogin() {
   justify-content: center;
   padding: 48px 60px;
   overflow: hidden;
-  background: linear-gradient(180deg, #fff 0%, #fbfcff 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.12) 100%);
 
   /* 右上角装饰环 */
   &::before,
