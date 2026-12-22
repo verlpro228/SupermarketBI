@@ -27,10 +27,10 @@ export function useLoginMotion(root: Ref<HTMLElement | null | undefined>) {
       // 背景光斑：淡入后持续缓慢漂移
       gsap.from('.bg-decor .blob', {
         opacity: 0,
-        scale: 0.6,
-        duration: 1.8,
-        ease: 'power2.out',
-        stagger: 0.15,
+        scale: 0.8,
+        duration: 2.2,
+        ease: 'power1.out',
+        stagger: 0.18,
       })
       gsap.utils.toArray<HTMLElement>('.bg-decor .blob').forEach((blob, index) => {
         gsap.to(blob, {
@@ -43,44 +43,52 @@ export function useLoginMotion(root: Ref<HTMLElement | null | undefined>) {
         })
       })
 
-      const timeline = gsap.timeline({ defaults: { ease: 'power3.out' } })
+      const timeline = gsap.timeline({ defaults: { ease: 'power2.out' } })
 
-      // 卡片自下方浮出
-      timeline.from('.login-shell', { y: 90, scale: 0.94, opacity: 0, duration: 1.1 }, 0)
+      // 卡片自下方缓缓浮出：位移更轻、缓动更柔，避免起步突兀
+      timeline.from('.login-shell', { y: 52, scale: 0.97, opacity: 0, duration: 1.45 }, 0)
 
-      // 左侧图片推近
-      timeline.from('.visual-bg', { scale: 1.18, duration: 2.4, ease: 'power2.out' }, 0.1)
+      // 左侧图片缓慢推近
+      timeline.from('.visual-bg', { scale: 1.14, duration: 2.8, ease: 'power1.out' }, 0.1)
 
-      // 左侧文案：徽标弹出，标题与副标题上移，要点逐条滑入
+      // 左侧文案：徽标柔和缩放，标题与副标题上移，要点逐条滑入
       timeline.from(
         '.brand-badge',
-        { scale: 0, rotation: -30, duration: 0.7, ease: 'back.out(2.2)' },
+        { scale: 0.72, rotation: -14, opacity: 0, duration: 0.85, ease: 'back.out(1.5)' },
         0.55,
       )
       timeline.from(
         ['.visual-content h1', '.visual-sub'],
-        { y: 26, opacity: 0, duration: 0.8, stagger: 0.12 },
+        { y: 20, opacity: 0, duration: 0.9, stagger: 0.14 },
         0.7,
       )
-      timeline.from('.visual-list li', { x: -30, opacity: 0, duration: 0.7, stagger: 0.1 }, 0.95)
-      timeline.from('.visual-foot', { y: 14, opacity: 0, duration: 0.7 }, 1.25)
+      timeline.from(
+        '.visual-list li',
+        { x: -22, opacity: 0, duration: 0.85, stagger: 0.12 },
+        0.95,
+      )
+      timeline.from('.visual-foot', { y: 12, opacity: 0, duration: 0.85 }, 1.3)
 
       // 右侧表单：标题、输入项、按钮、底部说明依次上移
-      timeline.from('.form-head > *', { y: 24, opacity: 0, duration: 0.8, stagger: 0.1 }, 0.75)
+      timeline.from('.form-head > *', { y: 18, opacity: 0, duration: 0.9, stagger: 0.12 }, 0.75)
       timeline.from(
         ['.field', '.submit-btn', '.form-foot'],
-        { y: 28, opacity: 0, duration: 0.8, stagger: 0.1 },
+        { y: 20, opacity: 0, duration: 0.9, stagger: 0.12 },
         0.95,
       )
 
-      // 一道高光从卡片表面扫过
+      // 一道高光柔和地扫过卡片表面
       timeline.fromTo(
         '.shell-shine',
         { xPercent: -170, opacity: 0 },
-        { xPercent: 40, opacity: 0.5, duration: 0.7, ease: 'none' },
-        1.2,
+        { xPercent: 40, opacity: 0.45, duration: 0.9, ease: 'power1.inOut' },
+        1.35,
       )
-      timeline.to('.shell-shine', { xPercent: 230, opacity: 0, duration: 0.7, ease: 'none' }, '>')
+      timeline.to(
+        '.shell-shine',
+        { xPercent: 230, opacity: 0, duration: 0.9, ease: 'power1.inOut' },
+        '>',
+      )
     }, el)
 
     // 精确指针设备上，背景光斑随鼠标轻微偏移
