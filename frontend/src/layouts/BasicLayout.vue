@@ -196,13 +196,10 @@ async function handleLogout() {
   width: 36px;
   height: 36px;
   flex: none;
-  border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
-  background: linear-gradient(135deg, #3d66e6, #1f3cb3);
-  box-shadow: 0 8px 18px rgba(43, 80, 216, 0.28);
+  color: #3d66e6;
 }
 
 .brand-name {
