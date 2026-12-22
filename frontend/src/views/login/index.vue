@@ -278,23 +278,20 @@ async function handleLogin() {
   background: rgba(255, 255, 255, 0.3);
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.82);
+  border: none;
 
-  /* 玻璃高光描边 + 越往外越柔和的多层弥散阴影，与背景自然过渡 */
+  /* 无边框，靠越往外越柔和的多层弥散阴影与背景自然过渡 */
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    inset 1px 0 0 rgba(255, 255, 255, 0.5),
-    0 4px 18px rgba(29, 41, 88, 0.05),
-    0 24px 56px -14px rgba(43, 80, 216, 0.16),
-    0 52px 104px -28px rgba(29, 41, 88, 0.22);
+    0 2px 10px rgba(29, 41, 88, 0.06),
+    0 20px 50px -12px rgba(43, 80, 216, 0.16),
+    0 48px 100px -28px rgba(29, 41, 88, 0.22);
   transition: box-shadow 0.25s ease;
 
   /* 登录失败时的红色描边 */
   &.is-error {
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.95),
       0 0 0 4px rgba(239, 83, 80, 0.22),
-      0 24px 56px -14px rgba(43, 80, 216, 0.16);
+      0 20px 50px -12px rgba(43, 80, 216, 0.16);
   }
 }
 
