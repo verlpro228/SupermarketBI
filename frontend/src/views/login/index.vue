@@ -457,7 +457,8 @@ async function handleLogin() {
     height: 220px;
     top: -84px;
     right: -70px;
-    border: 1px solid #e9eefb;
+    border: 1.5px solid rgba(43, 80, 216, 0.24);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
   }
 
   &::after {
@@ -465,7 +466,7 @@ async function handleLogin() {
     height: 132px;
     top: -40px;
     right: -26px;
-    border: 1px solid #eef2fd;
+    border: 1px solid rgba(43, 80, 216, 0.16);
   }
 }
 
