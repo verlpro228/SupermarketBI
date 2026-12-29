@@ -9,19 +9,15 @@ import { gsap } from 'gsap'
  * 反馈：登录失败时卡片红框闪烁、表单左右抖动
  * 离场：登录成功后卡片上浮淡出，再跳转
  *
- * 系统开启「减少动态效果」时跳过全部动画，直接呈现最终画面。
+ * 动画固定启用，不随系统「减少动态效果」设置关闭。
  */
 export function useLoginMotion(root: Ref<HTMLElement | null | undefined>) {
   let ctx: gsap.Context | undefined
-  let reduced = false
   let onPointerMove: ((event: PointerEvent) => void) | undefined
 
   onMounted(() => {
     const el = root.value
     if (!el) return
-
-    reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduced) return
 
     ctx = gsap.context(() => {
       // 背景光斑：淡入后持续缓慢漂移
@@ -112,7 +108,7 @@ export function useLoginMotion(root: Ref<HTMLElement | null | undefined>) {
   /** 登录失败：卡片红框闪烁，表单左右抖动 */
   function shake() {
     const el = root.value
-    if (!el || reduced) return
+    if (!el) return
 
     const shell = el.querySelector<HTMLElement>('.login-shell')
     if (shell) {
@@ -139,7 +135,7 @@ export function useLoginMotion(root: Ref<HTMLElement | null | undefined>) {
   function leave(): Promise<void> {
     const el = root.value
     const shell = el?.querySelector<HTMLElement>('.login-shell')
-    if (!shell || reduced) return Promise.resolve()
+    if (!shell) return Promise.resolve()
 
     return new Promise((resolve) => {
       gsap.to(shell, {

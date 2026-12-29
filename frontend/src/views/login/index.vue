@@ -227,13 +227,7 @@ async function handleLogin() {
   }
 }
 
-/* 系统开启「减少动态效果」时停止大波浪动画 */
-@media (prefers-reduced-motion: reduce) {
-  .bg-decor::before,
-  .bg-decor::after {
-    animation: none;
-  }
-}
+/* 大波浪动画固定启用，不随系统「减少动态效果」设置关闭 */
 
 .blob {
   position: absolute;
